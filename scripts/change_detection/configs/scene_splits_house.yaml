@@ -1,0 +1,30 @@
+train:
+- scene_047
+- scene_048
+- scene_049
+- scene_098
+- scene_099
+- scene_185
+- scene_186
+- scene_187
+- scene_188
+- scene_190
+- scene_191
+- scene_192
+- scene_194
+- scene_195
+- scene_197
+- scene_198
+- scene_199
+- scene_200
+- scene_201
+- scene_202
+- scene_203
+- scene_204
+- scene_205
+- scene_207
+test:
+- scene_097
+- scene_189
+- scene_193
+- scene_196

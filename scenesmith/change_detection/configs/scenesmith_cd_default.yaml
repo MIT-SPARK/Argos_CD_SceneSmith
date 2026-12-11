@@ -1,0 +1,61 @@
+# Default SceneSmith-CD config; these values produced the released dataset.
+# Same values as HSSD-CD where the quantity is the same. Everything is Z-up (Drake).
+
+camera:
+  eye_height_m: 1.5
+  hfov_degrees: 90.0
+  planning_resolution: [256, 256]
+  render_resolution: [512, 512]
+
+# Object-removal state sampling.
+sampling:
+  num_states: 3
+  keep_ratio: 0.75
+  min_pairwise_diff: 0.15
+  seed: 0
+  max_resample_attempts: 20
+
+# Support DAG, inferred from world AABBs (house.dmd.yaml has no parent field).
+inventory:
+  stack_z_tolerance_m: 0.05
+  min_xy_overlap_ratio: 0.5
+
+# 2D walkable-polygon navmesh.
+navmesh:
+  # Small enough to keep narrow rooms connected (see NavmeshConfig.robot_width_m).
+  robot_width_m: 0.15
+  meters_per_pixel: 0.05
+  min_clearance_m: 0.3
+
+# Coverage planning.
+coverage_plan:
+  spacing_m: 1.5
+  yaw_count: 8
+  pitch_degrees: [-20.0, 0.0, 20.0]
+  min_pixels: 200
+  target_fraction: 0.90
+  max_extra: 200
+  use_ortools_set_cover: true
+  use_ortools_routing: false
+  set_cover_time_limit_s: 10.0
+
+# Trajectory assembly.
+trajectory:
+  walk_step_m: 0.15
+  rotation_step_deg: 10.0
+  dwell_frames: 2
+  fps: 30.0
+  face_forward_before_move: true
+
+# Dataset writer.
+dataset:
+  overlay: true
+  jpeg_quality: 95
+
+# Cross-trajectory frame matching (view_matching.py); uses navmesh.meters_per_pixel.
+view_match:
+  k: 5
+  max_line_len_px: 200.0
+  combine_alpha: 0.7
+  pose_dist_scale_m: 2.0
+  pose_angle_scale_deg: 60.0

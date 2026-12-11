@@ -13,6 +13,7 @@ dependencies = [
     "diffusers>=0.35.1",
     "drake>=1.47.0",
     "einops>=0.8.1",
+    "elkai>=1.0.9",
     "flask>=3.1.2",
     "google-genai>=1.0.0",
     "hydra-core>=1.3.2",
@@ -28,17 +29,20 @@ dependencies = [
     "openai>=2.8.0",
     "openai-agents>=0.6.5,<0.7",
     "opencv-python>=4.10.0.84,<4.12",
+    "ortools>=9.11.4210",
     "pybind11>=3.0.1",
     "pygltflib>=1.16.5",
     "pymeshlab==2023.12.post3",
+    "psutil>=6.0.0",
     "python-fcl>=0.7.0.10",
     "pyvirtualdisplay>=3.0",
     "rtree>=1.4.1",
     "scipy>=1.15.3",
     "setuptools<71.0.0",
     "shapely>=2.1.2",
-    "torch>=2.5.0,<2.6.0",
-    "torchvision>=0.20.0,<0.21.0",
+    "torch==2.7.0",
+    "torchvision==0.22.0",
+    "torchaudio==2.7.0",
     "tqdm>=4.67.1",
     "transformers>=4.55.4",
     "trimesh>=4.7.4",
@@ -82,7 +86,15 @@ asyncio_default_fixture_loop_scope = "function"
 [[tool.uv.index]]
 name = "blender"
 url = "https://download.blender.org/pypi/"
-explicit = true 
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
 
 [tool.uv.sources]
-bpy = { index = "blender" }                                                                                                                                                                                               
+bpy = { index = "blender" }
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
+torchaudio = { index = "pytorch-cu128" }

@@ -1,3 +1,111 @@
+# Argos-CD-SceneSmith generation
+
+This repository generates **Argos-CD-SceneSmith**, the SceneSmith part of the Argos-CD scene
+change detection benchmark from **Argos: Adapt Rich Geometric Priors for Generalizable Online
+Scene-Change-Detection** ([project page](https://www.multyxu.com/argos/),
+[arXiv:2610.10181](https://arxiv.org/abs/2610.10181), [code](https://github.com/MIT-SPARK/Argos)).
+The released dataset is on [Hugging Face](https://huggingface.co/datasets/MultyXu/Argos-CD); use
+this code to regenerate it or to build variants.
+
+It is a fork of [SceneSmith](https://github.com/nepfaff/scenesmith): our code is in
+`scenesmith/change_detection/` (library) and `scripts/change_detection/` (command-line steps),
+and the original SceneSmith README follows below. The pipeline only reads
+already generated SceneSmith scenes; it does not run SceneSmith's scene generation.
+
+For every scene, the pipeline:
+
+1. samples 3 object subsets ("states") of the scene, removing objects together with everything
+   resting on them (support relations are inferred from the object boxes);
+2. builds a 2D navmesh and, per state, a camera trajectory at 1.5 m that sees every kept object
+   (set cover over rendered visibility, then a shortest route), plus frame matches between the
+   trajectories;
+3. renders each state along its trajectory with Drake (512x512, 30 fps), with change masks for
+   every pair of states (objects present in one state but not the other).
+
+## Setup
+
+```bash
+git clone https://github.com/MIT-SPARK/Argos_CD_SceneSmith.git
+cd Argos_CD_SceneSmith
+uv sync   # see Installation below; the asset-generation backends are not needed here
+```
+
+Rendering uses Drake's VTK renderer with EGL, so a GPU with EGL support is needed. Download the
+SceneSmith example scenes (31 houses, 180 rooms) and extract them into `data/House` and
+`data/Room`:
+
+```bash
+hf download nepfaff/scenesmith-example-scenes --repo-type dataset --local-dir data
+cd data && find House Room -name '*.tar' -execdir tar -xf {} \; -delete && cd ..
+```
+
+## Generate the dataset
+
+Run each step with `--scope house` and with `--scope room`. Outputs go to
+`data/SceneSmith_CD_{House,Room}/`; every step can also take `--scene-id <id>` instead of
+`--all`.
+
+```bash
+cd scripts/change_detection
+
+# 1. Sample 3 states per scene -> scenes-cd-states/
+python sample_states.py --scope house --all
+
+# 2. Navmesh, coverage plan and trajectory per state, frame matches -> scenes-cd-meta/
+python generate_trajectories.py --scope house --all
+
+# 3. Render RGB and change masks -> train/<scene_id>/
+python render_all_states.py --scope house --all
+
+# 4. Move scenes into the released train/test split (configs/scene_splits_house.yaml)
+python move_scene_splits.py --scope house --execute
+
+# 5. (Optional) one tar per scene, as uploaded to Hugging Face
+python tar_scenesmith_cd.py --scope house
+```
+
+One renderer build takes 10-30+ GB of memory on large houses, so steps 2 and 3 process one
+scene at a time by default (`--jobs N` runs more). All parameters are in
+`scenesmith/change_detection/configs/scenesmith_cd_default.yaml`, which holds the values used
+for the release; pass a partial YAML with `--config` to steps 1 and 2 to change them (step 2
+re-samples the states, so both must use the same config). We checked that sampling reproduces
+the released states exactly. Scenes that failed in our run are not in the split files, so the
+release has 28 houses (24 train, 4 test) and 176 rooms (150 train, 26 test).
+
+Each output scene folder looks like:
+
+```
+data/SceneSmith_CD_House/train/<scene_id>/
+    scene{0,1,2}_frames/scene{i}_%04d.jpg               RGB of each state
+    change_mask_scene{i}_to_scene{j}_frames/            mask on state i's frames (objects i has, j lacks)
+    change_mask_scene{i}_to_scene{j}_overlay.mp4        for viewing only
+    manifest.json
+```
+
+The frames are mirrored left-right with respect to the scene: the renderer flips Drake's image
+only vertically (see `trajectory_renderer.py`). This does not affect 2D change detection, and it
+is how the released data was rendered. To back-project the frames into 3D, use the camera
+rotation `R_WC @ diag(1, -1, 1)`, or flip the images horizontally and use
+`R_WC @ diag(-1, -1, 1)`.
+
+`notebook_scenesmith_cd.py` walks through the pipeline on one scene. Unit tests (they use the
+example scenes): `python -m pytest tests/unit/test_cd_*.py`.
+
+## Citation
+
+```bibtex
+@article{xu2026argos,
+  title   = {Argos: Adapt Rich Geometric Priors for Generalizable Online Scene-Change-Detection},
+  author  = {Xu, Ruihan and Yoon, Jiae and Zhou, Kaichen and Kim, Ue-Hwan and Carlone, Luca},
+  journal = {arXiv preprint arXiv:2610.10181},
+  year    = {2026}
+}
+```
+
+Please also cite SceneSmith (below).
+
+---
+
 <h1 align="center">
   <img src="media/symbol.svg" alt="" height="36" align="absmiddle">&nbsp;SceneSmith
 </h1>
