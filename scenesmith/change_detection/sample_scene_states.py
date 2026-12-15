@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import dataclasses as dc
 import json
+import os
 import random
 import re
 
@@ -192,7 +193,11 @@ def write_state(
             "stable_id": stable_id,
             "category": inventory.objects[stable_id].category,
             "room_id": inventory.objects[stable_id].room_id,
-            "asset_path": str(inventory.objects[stable_id].asset_path),
+            # Relative to the scenes root: <House|Room>/<scene_id>/.../<asset>.sdf.
+            "asset_path": os.path.relpath(
+                os.path.abspath(inventory.objects[stable_id].asset_path),
+                os.path.abspath(scene_dir.parent.parent),
+            ),
         }
         for stable_id in sorted(state.kept_ids)
     ]

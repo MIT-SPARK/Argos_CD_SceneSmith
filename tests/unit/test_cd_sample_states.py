@@ -160,3 +160,5 @@ def test_write_state_and_manifest_round_trip(inventory, config, tmp_path):
         meta = json.loads(meta_path.read_text())
         assert len(meta) == len(state.kept_ids)
         assert {o["stable_id"] for o in meta} == state.kept_ids
+        prefix = f"{SCENE_047_DIR.parent.name}/{SCENE_047_DIR.name}/"
+        assert all(o["asset_path"].startswith(prefix) for o in meta)
