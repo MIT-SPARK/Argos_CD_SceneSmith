@@ -31,12 +31,13 @@ uv sync   # see Installation below; the asset-generation backends are not needed
 ```
 
 Rendering uses Drake's VTK renderer with EGL, so a GPU with EGL support is needed. Download the
-SceneSmith example scenes (31 houses, 180 rooms) and extract them into `data/House` and
-`data/Room`:
+SceneSmith example scenes (31 houses, 179 rooms; about 271 GB) and extract each one into its own
+folder, `data/House/scene_XXX/` and `data/Room/scene_XXX/` (the tars have no top-level folder):
 
 ```bash
-hf download nepfaff/scenesmith-example-scenes --repo-type dataset --local-dir data
-cd data && find House Room -name '*.tar' -execdir tar -xf {} \; -delete && cd ..
+hf download nepfaff/scenesmith-example-scenes --repo-type dataset --local-dir data \
+    --include "House/*" --include "Room/*"
+cd data && for f in House/*.tar Room/*.tar; do d=${f%.tar}; mkdir -p $d && tar -xf $f -C $d && rm $f; done && cd ..
 ```
 
 ## Generate the dataset
@@ -81,6 +82,9 @@ data/SceneSmith_CD_House/train/<scene_id>/
     change_mask_scene{i}_to_scene{j}_overlay.mp4        for viewing only
     manifest.json
 ```
+
+In the Argos repository (and the Hugging Face release), `data/SceneSmith_CD_{House,Room}/` is
+`Data/Argos_CD/scenesmith/{house,room}/`.
 
 The frames are mirrored left-right with respect to the scene: the renderer flips Drake's image
 only vertically (see `trajectory_renderer.py`). This does not affect 2D change detection, and it
